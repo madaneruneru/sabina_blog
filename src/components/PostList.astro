@@ -69,6 +69,7 @@ function fitSize(title?: string) {
 		gap: 1.5em;
 	}
 	.card {
+		position: relative;
 		display: flex;
 		flex-direction: column;
 		background: var(--surface);
@@ -153,8 +154,19 @@ function fitSize(title?: string) {
 		color: rgb(var(--black));
 		text-decoration: none;
 	}
-	.title:hover {
+	.card:hover .title {
 		color: var(--accent);
+	}
+	/* 整張卡片都能點進文章：標題連結往外撐滿卡片；專欄、標籤疊在上面，仍可點進各自頁面 */
+	.title::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+	}
+	.body :global(.taglist) {
+		position: relative;
+		z-index: 2;
 	}
 	.desc {
 		margin: 0;
