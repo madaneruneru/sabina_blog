@@ -1,37 +1,132 @@
 ---
-// 站內搜尋（Pagefind）。索引在 npm run build 時產生，所以 npm run dev 底下搜尋不到東西，
+// 站內搜尋：用 Pagefind 的 JS API 自己畫介面（樣式跟網站一致）。
+// 索引在 npm run build 時產生，所以 npm run dev 底下搜尋不到東西，
 // 要用 npm run build && npm run preview 測試。
+import { CATEGORIES } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { url } from '../utils';
 
 const bundle = url('pagefind/');
 const dev = import.meta.env.DEV;
+const cats = Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label, icon: c.icon, color: c.color, en: c.en }));
 ---
 
 <BaseLayout title="搜尋">
-	<link slot="head" rel="stylesheet" href={`${bundle}pagefind-ui.css`} />
 	<h1>搜尋</h1>
 	{dev && (
 		<p class="note">開發模式沒有搜尋索引。請用 <code>npm run build</code> 後再 <code>npm run preview</code> 測試搜尋。</p>
 	)}
-	<div id="search"></div>
 
-	<script is:inline define:vars={{ bundle, base: url() }}>
-		const s = document.createElement('script');
-		s.src = `${bundle}pagefind-ui.js`;
-		s.onload = () => {
-			const ui = new PagefindUI({
-				element: '#search',
-				baseUrl: base,
-				showSubResults: true,
-				showImages: false,
-				resetStyles: false,
+	<div class="box">
+		<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+			<circle cx="10.5" cy="10.5" r="6.5"></circle>
+			<path d="M15.5 15.5 21 21"></path>
+		</svg>
+		<input id="q" type="search" placeholder="搜尋文章、技術關鍵字…" autocomplete="off" aria-label="搜尋關鍵字" />
+	</div>
+
+	<div class="chips" role="group" aria-label="篩選專欄">
+		<button type="button" class="chip-btn active" data-cat="">全部 <span class="n"></span></button>
+		{cats.map((c) => (
+			<button type="button" class="chip-btn" data-cat={c.key} style={`--c:${c.color}`}>
+				{c.icon} {c.label} <span class="n"></span>
+			</button>
+		))}
+	</div>
+
+	<p id="status" class="status" aria-live="polite"></p>
+	<ol id="results" class="results"></ol>
+	<button id="more" type="button" class="more" hidden>載入更多</button>
+
+	<script is:inline define:vars={{ bundle, base: url(), cats }}>
+		const PAGE = 8;
+		const $ = (id) => document.getElementById(id);
+		const input = $('q');
+		const catByKey = Object.fromEntries(cats.map((c) => [c.key, c]));
+		let pagefind;
+		let current = { results: [], shown: 0 };
+		let activeCat = '';
+
+		const esc = (s) => s.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
+
+		function card(d) {
+			const c = catByKey[d.meta.category];
+			const subs = (d.sub_results || []).filter((s) => s.url !== d.url && s.title !== d.meta.title).slice(0, 2);
+			return `<li class="result">
+				<p class="meta">
+					${c ? `<span class="chip" style="--c:${c.color}">${c.icon} ${esc(c.label)}</span>` : ''}
+					${d.meta.date ? `<time>${d.meta.date.replaceAll('-', '/')}</time>` : ''}
+				</p>
+				<a class="title" href="${d.url}">${esc(d.meta.title || '')}</a>
+				<p class="excerpt">${d.excerpt}</p>
+				${subs.length ? `<ul class="subs">${subs.map((s) => `<li><a href="${s.url}">↳ ${esc(s.title.replace(/#$/, ''))}</a><p class="excerpt">${s.excerpt}</p></li>`).join('')}</ul>` : ''}
+			</li>`;
+		}
+
+		async function showMore() {
+			const batch = current.results.slice(current.shown, current.shown + PAGE);
+			const data = await Promise.all(batch.map((r) => r.data()));
+			$('results').insertAdjacentHTML('beforeend', data.map(card).join(''));
+			current.shown += batch.length;
+			$('more').hidden = current.shown >= current.results.length;
+		}
+
+		async function run() {
+			const q = input.value.trim();
+			const params = new URLSearchParams(location.search);
+			q ? params.set('q', q) : params.delete('q');
+			history.replaceState(null, '', `${location.pathname}${params.size ? `?${params}` : ''}`);
+
+			if (!pagefind) return;
+			if (!q) {
+				$('results').innerHTML = '';
+				$('status').textContent = '';
+				$('more').hidden = true;
+				document.querySelectorAll('.chip-btn .n').forEach((n) => (n.textContent = ''));
+				return;
+			}
+			// 先不篩選搜一次，拿各專欄的數量
+			const all = await pagefind.debouncedSearch(q, {}, 250);
+			if (all === null) return; // 被後面的輸入取代
+			const counts = all.filters?.category || {};
+			document.querySelectorAll('.chip-btn').forEach((b) => {
+				const n = b.dataset.cat ? counts[b.dataset.cat] || 0 : all.results.length;
+				b.querySelector('.n').textContent = n;
 			});
-			// 支援 /search/?q=關鍵字
-			const q = new URLSearchParams(location.search).get('q');
-			if (q) ui.triggerSearch(q);
-		};
-		document.body.append(s);
+			const search = activeCat ? await pagefind.search(q, { filters: { category: activeCat } }) : all;
+
+			current = { results: search.results, shown: 0 };
+			$('results').innerHTML = '';
+			$('status').textContent = search.results.length
+				? `找到 ${search.results.length} 篇和「${q}」有關的文章`
+				: `找不到和「${q}」有關的文章，換個關鍵字試試？`;
+			await showMore();
+		}
+
+		document.querySelectorAll('.chip-btn').forEach((b) =>
+			b.addEventListener('click', () => {
+				document.querySelectorAll('.chip-btn').forEach((x) => x.classList.toggle('active', x === b));
+				activeCat = b.dataset.cat;
+				run();
+			}),
+		);
+		input.addEventListener('input', run);
+		$('more').addEventListener('click', showMore);
+
+		// 支援 /search/?q=關鍵字
+		input.value = new URLSearchParams(location.search).get('q') || '';
+		input.focus();
+		import(`${bundle}pagefind.js`)
+			.then(async (pf) => {
+				pagefind = pf;
+				await pagefind.options({ baseUrl: base, excerptLength: 40 });
+				await pagefind.init();
+				await pagefind.filters(); // 先載入篩選資料，第一次搜尋才拿得到各專欄數量
+				run();
+			})
+			.catch(() => {
+				$('status').textContent = '搜尋索引載入失敗。';
+			});
 	</script>
 </BaseLayout>
 <style>
@@ -39,13 +134,160 @@ const dev = import.meta.env.DEV;
 		color: rgb(var(--gray));
 		font-size: 0.9em;
 	}
-	#search {
-		--pagefind-ui-primary: var(--accent);
-		--pagefind-ui-text: rgb(var(--gray-dark));
-		--pagefind-ui-border: rgb(var(--gray-light));
-		--pagefind-ui-tag: rgb(var(--gray-light));
-		--pagefind-ui-border-radius: 8px;
-		--pagefind-ui-font: inherit;
-		--pagefind-ui-background: var(--surface);
+	/* 搜尋框 */
+	.box {
+		display: flex;
+		align-items: center;
+		gap: 0.6em;
+		padding: 0.2em 1.1em;
+		background: var(--surface);
+		border-radius: 999px;
+		box-shadow: var(--card-shadow);
+		border: 2px solid transparent;
+		transition: border-color 0.15s;
+	}
+	.box:focus-within {
+		border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+	}
+	.box svg {
+		flex-shrink: 0;
+		fill: none;
+		stroke: rgb(var(--gray));
+		stroke-width: 2.2;
+		stroke-linecap: round;
+	}
+	.box input {
+		flex: 1;
+		min-width: 0;
+		padding: 0.7em 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: rgb(var(--black));
+		font: inherit;
+		font-size: 1.05em;
+	}
+	/* 專欄篩選 */
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5em;
+		margin: 1.2em 0 0.4em;
+	}
+	.chip-btn {
+		--c: var(--brand-text);
+		padding: 0.35em 0.9em;
+		border: 1.5px solid color-mix(in srgb, var(--c) 35%, transparent);
+		border-radius: 999px;
+		background: transparent;
+		color: rgb(var(--gray-dark));
+		font: inherit;
+		font-size: 0.88em;
+		cursor: pointer;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+	.chip-btn:hover {
+		background: color-mix(in srgb, var(--c) 10%, transparent);
+	}
+	.chip-btn.active {
+		background: color-mix(in srgb, var(--c) 16%, transparent);
+		border-color: var(--c);
+		color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
+		font-weight: 700;
+	}
+	.chip-btn .n:not(:empty) {
+		margin-left: 0.2em;
+		font-size: 0.85em;
+		opacity: 0.7;
+	}
+	.chip-btn .n:not(:empty)::before {
+		content: '· ';
+	}
+	.status {
+		margin: 1em 0 0.6em;
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+	/* 結果 */
+	.results {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 1em;
+	}
+	.results :global(.result) {
+		padding: 1.1em 1.3em;
+		background: var(--surface);
+		border-radius: 16px;
+		box-shadow: var(--card-shadow);
+	}
+	.results :global(.meta) {
+		display: flex;
+		align-items: center;
+		gap: 0.7em;
+		margin: 0 0 0.35em;
+		font-size: 0.8em;
+		color: rgb(var(--gray));
+	}
+	.results :global(.title) {
+		font-size: 1.1em;
+		font-weight: 700;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.results :global(.title:hover) {
+		color: var(--accent);
+	}
+	.results :global(.excerpt) {
+		margin: 0.35em 0 0;
+		font-size: 0.9em;
+		line-height: 1.7;
+		color: rgb(var(--gray-dark));
+	}
+	.results :global(mark) {
+		padding: 0 0.15em;
+		border-radius: 3px;
+		background: color-mix(in srgb, var(--accent) 18%, transparent);
+		color: inherit;
+		font-weight: 700;
+	}
+	.results :global(.subs) {
+		list-style: none;
+		margin: 0.7em 0 0;
+		padding: 0 0 0 0.9em;
+		border-left: 3px solid var(--oat);
+		display: grid;
+		gap: 0.5em;
+	}
+	.results :global(.subs a) {
+		font-size: 0.92em;
+		font-weight: 600;
+		color: rgb(var(--gray-dark));
+		text-decoration: none;
+	}
+	.results :global(.subs a:hover) {
+		color: var(--accent);
+	}
+	.results :global(.subs .excerpt) {
+		margin-top: 0.1em;
+		font-size: 0.85em;
+	}
+	.more {
+		display: block;
+		margin: 1.4em auto 0;
+		padding: 0.55em 1.6em;
+		border: 0;
+		border-radius: 999px;
+		background: var(--oat);
+		color: rgb(var(--gray-dark));
+		font: inherit;
+		font-size: 0.9em;
+		cursor: pointer;
+	}
+	.more:hover {
+		color: var(--accent);
 	}
 </style>

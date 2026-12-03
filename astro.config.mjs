@@ -42,7 +42,7 @@ export default defineConfig({
 				rehypeAutolinkHeadings,
 				{
 					behavior: 'append',
-					properties: { className: ['anchor'], ariaHidden: 'true', tabIndex: -1 },
+					properties: { className: ['anchor'], ariaHidden: 'true', tabIndex: -1, dataPagefindIgnore: '' },
 					content: { type: 'text', value: '#' },
 					test: ['h2', 'h3', 'h4'],
 				},
