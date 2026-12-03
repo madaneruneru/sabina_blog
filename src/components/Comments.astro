@@ -1,0 +1,37 @@
+---
+// giscus 留言區。src/consts.ts 的 GISCUS 填好之後才會出現。
+// 顏色跟著網站的深色／淺色模式（切換時由 ThemeToggle 通知 giscus）。
+import { GISCUS } from '../consts';
+const enabled = GISCUS.repo && GISCUS.repoId && GISCUS.categoryId;
+---
+
+{enabled && (
+	<section class="comments">
+		<script is:inline define:vars={{ giscus: GISCUS }}>
+			const s = document.createElement('script');
+			s.src = 'https://giscus.app/client.js';
+			s.async = true;
+			s.crossOrigin = 'anonymous';
+			Object.entries({
+				repo: giscus.repo,
+				'repo-id': giscus.repoId,
+				category: giscus.category,
+				'category-id': giscus.categoryId,
+				mapping: 'pathname',
+				strict: '0',
+				'reactions-enabled': '1',
+				'emit-metadata': '0',
+				'input-position': 'top',
+				theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
+				lang: 'zh-TW',
+				loading: 'lazy',
+			}).forEach(([k, v]) => s.setAttribute(`data-${k}`, v));
+			document.currentScript.after(s);
+		</script>
+	</section>
+)}
+<style>
+	.comments {
+		margin-top: 3em;
+	}
+</style>

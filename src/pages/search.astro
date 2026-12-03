@@ -1,0 +1,51 @@
+---
+// 站內搜尋（Pagefind）。索引在 npm run build 時產生，所以 npm run dev 底下搜尋不到東西，
+// 要用 npm run build && npm run preview 測試。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils';
+
+const bundle = url('pagefind/');
+const dev = import.meta.env.DEV;
+---
+
+<BaseLayout title="搜尋">
+	<link slot="head" rel="stylesheet" href={`${bundle}pagefind-ui.css`} />
+	<h1>搜尋</h1>
+	{dev && (
+		<p class="note">開發模式沒有搜尋索引。請用 <code>npm run build</code> 後再 <code>npm run preview</code> 測試搜尋。</p>
+	)}
+	<div id="search"></div>
+
+	<script is:inline define:vars={{ bundle, base: url() }}>
+		const s = document.createElement('script');
+		s.src = `${bundle}pagefind-ui.js`;
+		s.onload = () => {
+			const ui = new PagefindUI({
+				element: '#search',
+				baseUrl: base,
+				showSubResults: true,
+				showImages: false,
+				resetStyles: false,
+			});
+			// 支援 /search/?q=關鍵字
+			const q = new URLSearchParams(location.search).get('q');
+			if (q) ui.triggerSearch(q);
+		};
+		document.body.append(s);
+	</script>
+</BaseLayout>
+<style>
+	.note {
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+	#search {
+		--pagefind-ui-primary: var(--accent);
+		--pagefind-ui-text: rgb(var(--gray-dark));
+		--pagefind-ui-border: rgb(var(--gray-light));
+		--pagefind-ui-tag: rgb(var(--gray-light));
+		--pagefind-ui-border-radius: 8px;
+		--pagefind-ui-font: inherit;
+		--pagefind-ui-background: var(--surface);
+	}
+</style>

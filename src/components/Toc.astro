@@ -1,0 +1,123 @@
+---
+// 文章目錄：寬螢幕顯示在右側並跟著捲動，窄螢幕顯示在文章開頭（可收合）。
+// h2、h3 加起來少於 3 個就不顯示。
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+	headings: MarkdownHeading[];
+}
+
+const items = Astro.props.headings.filter((h) => h.depth === 2 || h.depth === 3);
+const show = items.length >= 3;
+---
+
+{show && (
+	<details class="toc-inline" data-pagefind-ignore>
+		<summary>目錄</summary>
+		<ol>
+			{items.map((h) => (
+				<li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+			))}
+		</ol>
+	</details>
+	<aside class="toc-side" data-pagefind-ignore>
+		<nav aria-label="文章目錄">
+			<p class="label">目錄</p>
+			<ol>
+				{items.map((h) => (
+					<li class={`d${h.depth}`}><a href={`#${h.slug}`}>{h.text}</a></li>
+				))}
+			</ol>
+		</nav>
+	</aside>
+)}
+
+<script>
+	// 捲動時標示目前讀到的段落
+	const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc-side a')];
+	const targets = links
+		.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))))
+		.filter((el): el is HTMLElement => el !== null);
+	if (targets.length) {
+		const update = () => {
+			let current = targets[0];
+			for (const t of targets) if (t.getBoundingClientRect().top < 120) current = t;
+			for (const a of links) a.classList.toggle('active', decodeURIComponent(a.hash.slice(1)) === current.id);
+		};
+		addEventListener('scroll', update, { passive: true });
+		update();
+	}
+</script>
+
+<style>
+	ol {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li.d3 {
+		padding-left: 1em;
+	}
+	a {
+		text-decoration: none;
+		color: rgb(var(--gray-dark));
+	}
+	a:hover,
+	a.active {
+		color: var(--accent);
+	}
+
+	.toc-inline {
+		margin: 0 0 1.5em;
+		padding: 0.6em 1em;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 8px;
+		font-size: 0.9em;
+	}
+	.toc-inline summary {
+		cursor: pointer;
+		font-weight: 700;
+	}
+	.toc-inline ol {
+		margin-top: 0.5em;
+	}
+
+	.toc-side {
+		display: none;
+	}
+	@media (min-width: 1280px) {
+		.toc-inline {
+			display: none;
+		}
+		/* 放在文章欄右邊，跟著畫面捲動 */
+		.toc-side {
+			display: block;
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: calc(100% + 3em);
+			width: 220px;
+		}
+		.toc-side nav {
+			position: sticky;
+			top: 2em;
+			max-height: calc(100vh - 4em);
+			overflow-y: auto;
+			font-size: 0.8em;
+			line-height: 1.5;
+			border-left: 2px solid rgb(var(--gray-light));
+			padding-left: 1em;
+		}
+		.toc-side li {
+			margin: 0.45em 0;
+		}
+		.label {
+			margin: 0 0 0.5em;
+			font-weight: 700;
+			color: rgb(var(--black));
+		}
+		a.active {
+			font-weight: 700;
+		}
+	}
+</style>

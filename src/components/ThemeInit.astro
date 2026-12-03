@@ -1,0 +1,12 @@
+---
+// 在頁面畫出來之前就決定深色／淺色，避免先閃一下白色。
+// 優先用使用者上次選的（localStorage），沒選過就跟系統設定。
+---
+
+<script is:inline>
+	(() => {
+		const stored = localStorage.getItem('theme');
+		const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+		document.documentElement.dataset.theme = stored === 'light' || stored === 'dark' ? stored : system;
+	})();
+</script>

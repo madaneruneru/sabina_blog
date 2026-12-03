@@ -1,0 +1,82 @@
+---
+import { AUTHOR, SITE_TITLE, SOCIAL_LINKS } from '../consts';
+import { url } from '../utils';
+const year = new Date().getFullYear();
+---
+
+<footer>
+	<div class="inner">
+		<div class="left">
+			<a class="brand" href={url()}>
+				<img src={url('logo.png')} width="24" height="24" alt="" />
+				<span>{SITE_TITLE}</span>
+			</a>
+			<span class="copy">&copy; {year} {AUTHOR}</span>
+		</div>
+		<nav class="links" aria-label="頁尾連結">
+			<a href={url('tags')}>標籤</a>
+			<span class="sep" aria-hidden="true"></span>
+			{SOCIAL_LINKS.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+		</nav>
+	</div>
+</footer>
+<style>
+	footer {
+		margin-top: 2em;
+		padding: 1.5em 1em 2em;
+		border-top: 2px dashed rgb(var(--gray-light));
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+	.inner {
+		max-width: 1040px;
+		margin: 0 auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		flex-wrap: wrap;
+		gap: 0.6em 1.5em;
+	}
+	.left {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.4em 1em;
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4em;
+		font-weight: 700;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.brand img {
+		border-radius: 0;
+	}
+	.links {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.3em 1em;
+	}
+	.links a {
+		color: rgb(var(--gray));
+		text-decoration: none;
+	}
+	.links a:hover {
+		color: var(--accent);
+	}
+	.sep {
+		width: 1px;
+		height: 1em;
+		background: rgb(var(--gray-light));
+	}
+	@media (max-width: 720px) {
+		.inner,
+		.left,
+		.links {
+			justify-content: center;
+		}
+	}
+</style>

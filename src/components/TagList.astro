@@ -1,0 +1,42 @@
+---
+import { CATEGORIES, type CategoryKey } from '../consts';
+import { categoryUrl, tagUrl } from '../utils';
+
+interface Props {
+	category?: CategoryKey;
+	tags: string[];
+}
+
+const { category, tags } = Astro.props;
+const c = category ? CATEGORIES[category] : undefined;
+---
+
+<div class="taglist">
+	{category && c && (
+		<a class="chip" href={categoryUrl(category)} style={`--c:${c.color}`}>
+			{c.icon} {c.en}
+		</a>
+	)}
+	{tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}
+</div>
+<style>
+	.taglist {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.4em;
+		font-size: 0.85em;
+	}
+	.tag {
+		text-decoration: none;
+		padding: 0.05em 0.6em;
+		border-radius: 999px;
+		line-height: 1.6;
+		font-size: 0.85em;
+		background: var(--oat);
+		color: rgb(var(--gray-dark));
+	}
+	.tag:hover {
+		color: var(--accent);
+	}
+</style>

@@ -1,0 +1,38 @@
+---
+import { render } from 'astro:content';
+import BlogPost from '../../layouts/BlogPost.astro';
+import { getPosts, type Post } from '../../utils';
+
+export async function getStaticPaths() {
+	const posts = await getPosts(); // 新 → 舊
+	return posts.map((post, i) => {
+		let series: Post[] = [];
+		let prev: Post | undefined;
+		let next: Post | undefined;
+		if (post.data.series) {
+			// 系列文：上一篇／下一篇依 seriesOrder（沒填就照日期）
+			series = posts
+				.filter((p) => p.data.series === post.data.series)
+				.sort(
+					(a, b) =>
+						(a.data.seriesOrder ?? Infinity) - (b.data.seriesOrder ?? Infinity) ||
+						a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
+				);
+			const j = series.findIndex((p) => p.id === post.id);
+			prev = series[j - 1];
+			next = series[j + 1];
+		} else {
+			prev = posts[i + 1];
+			next = posts[i - 1];
+		}
+		return { params: { slug: post.id }, props: { post, prev, next, series } };
+	});
+}
+
+const { post, prev, next, series } = Astro.props;
+const { Content, headings } = await render(post);
+---
+
+<BlogPost post={post} prev={prev} next={next} series={series} headings={headings}>
+	<Content />
+</BlogPost>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { countTags, getPosts, tagUrl } from '../../utils';
+
+const tags = countTags(await getPosts());
+---
+
+<BaseLayout title="標籤">
+	<h1><span class="en">Ingredients</span> 標籤</h1>
+	{tags.length === 0 && <p>還沒有任何標籤。</p>}
+	<ul>
+		{tags.map(([tag, n]) => (
+			<li>
+				<a href={tagUrl(tag)}>{tag}</a> <span>{n}</span>
+			</li>
+		))}
+	</ul>
+</BaseLayout>
+<style>
+	h1 .en {
+		color: var(--brand-text);
+	}
+	ul {
+		list-style: none;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6em;
+	}
+	li {
+		background: var(--oat);
+		border-radius: 999px;
+		padding: 0.2em 0.8em;
+	}
+	a {
+		text-decoration: none;
+		color: rgb(var(--gray-dark));
+	}
+	a:hover {
+		color: var(--accent);
+	}
+	span {
+		color: rgb(var(--gray));
+		font-size: 0.8em;
+	}
+</style>

@@ -1,0 +1,318 @@
+/*
+  The CSS in this style tag is based off of Bear Blog's default CSS.
+  https://github.com/HermanMartinus/bearblog/blob/297026a877bc2ab2b3bdfbd6b9f7961c350917dd/templates/styles/blog/default.css
+  License MIT: https://github.com/HermanMartinus/bearblog/blob/master/LICENSE.md
+ */
+
+/*
+  顏色都集中在這裡，淺色／深色模式各一組。
+  --black：標題文字　--gray-dark：內文　--gray：次要文字　--gray-light：框線與淡底色
+  --bg：頁面底色　--surface：頁首、卡片底色　--oat：燕麥色（淡色塊）
+  三明治主題配色：奶油白底、焦糖棕（--brand-text）、番茄紅（--accent，連結和按鈕）
+  專欄代表色在 src/consts.ts 的 CATEGORIES
+  切換方式：<html data-theme="light|dark">（見 src/components/ThemeInit.astro）
+*/
+:root {
+	color-scheme: light;
+	/* 番茄紅：比企劃的 #D9534F 深一點，當連結文字才看得清楚 */
+	--accent: #b83a36;
+	--accent-dark: #8f2b28;
+	--accent-contrast: #fff;
+	/* 淺色：奶油白紙張感（米白底、暖棕文字、極淡的紙張紋理） */
+	--black: 59, 42, 32;
+	--gray: 122, 102, 86;
+	--gray-light: 234, 223, 207;
+	--gray-dark: 74, 58, 48;
+	--bg: #faf6f0;
+	--surface: #fffdf9;
+	--oat: #f1e8da;
+	--card-shadow: 0 4px 14px rgba(139, 90, 43, 0.08);
+	--card-shadow-hover: 0 12px 26px rgba(139, 90, 43, 0.16);
+	/* 專欄色當文字時要調深（淺色）或調亮（深色）才讀得清楚 */
+	--ink-base: #000;
+	--ink-mix: 62%;
+	--highlight: #fde68a;
+	--switch-bg: #efebe4;
+	--switch-border: #d6cfc4;
+	--switch-knob: #fffdf9;
+	--brand-text: #8b5a2b;
+	--avatar-glow: 0 2px 10px rgba(138, 90, 43, 0.18);
+	/* 紙張紋理：不想要的話改成 none */
+	--paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.2 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+	--gray-gradient: rgba(var(--gray-light), 50%), var(--bg);
+	--box-shadow:
+		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
+		0 16px 32px rgba(var(--gray), 33%);
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+	--accent: #f07a73;
+	--accent-dark: #f7a19b;
+	--accent-contrast: #1b1b1f;
+	--black: 255, 255, 245;
+	--gray: 152, 152, 159;
+	--gray-light: 46, 46, 50;
+	--gray-dark: 223, 223, 214;
+	--bg: #1b1b1f;
+	--surface: #202127;
+	--oat: #2a2724;
+	--card-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+	--card-shadow-hover: 0 12px 26px rgba(0, 0, 0, 0.45);
+	--ink-base: #fff;
+	--ink-mix: 55%;
+	--highlight: #854d0e;
+	--switch-bg: #2e2e32;
+	--switch-border: #3c3f44;
+	--switch-knob: #000;
+	--brand-text: #f6dfae;
+	--avatar-glow: 0 0 0 4px rgba(246, 223, 174, 0.12), 0 0 28px rgba(246, 223, 174, 0.28);
+	--paper-texture: none;
+	--box-shadow: 0 2px 8px rgba(0, 0, 0, 40%);
+}
+body {
+	background-color: var(--bg);
+	background-image: var(--paper-texture);
+	transition: background-color 0.2s, color 0.2s;
+	font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+	margin: 0;
+	padding: 0;
+	text-align: left;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	color: rgb(var(--gray-dark));
+	font-size: 18px;
+	line-height: 1.8;
+}
+main {
+	width: 720px;
+	max-width: calc(100% - 2em);
+	margin: auto;
+	padding: 3em 1em;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0 0 0.5rem 0;
+	color: rgb(var(--black));
+	line-height: 1.35;
+}
+h1 {
+	font-size: 2em;
+}
+h2 {
+	font-size: 1.5em;
+}
+h3 {
+	font-size: 1.25em;
+}
+h4 {
+	font-size: 1.1em;
+}
+h5 {
+	font-size: 1em;
+}
+strong,
+b {
+	font-weight: 700;
+}
+a {
+	color: var(--accent);
+}
+a:hover {
+	color: var(--accent);
+}
+p {
+	margin-bottom: 1em;
+}
+.prose p {
+	margin: 0 0 1.2em;
+}
+.prose :is(h2, h3, h4) {
+	margin-top: 2em;
+	scroll-margin-top: 1em;
+}
+.prose h2 {
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid rgb(var(--gray-light));
+}
+.prose :is(ul, ol) {
+	padding-left: 1.5em;
+	margin: 0 0 1.2em;
+}
+.prose li + li {
+	margin-top: 0.3em;
+}
+/* 標題後面的 # 錨點，滑過標題才出現 */
+.prose .anchor {
+	margin-left: 0.35em;
+	color: rgb(var(--gray));
+	text-decoration: none;
+	font-weight: 400;
+	opacity: 0;
+	transition: opacity 0.15s;
+}
+.prose :is(h2, h3, h4):hover .anchor,
+.prose .anchor:focus {
+	opacity: 1;
+}
+.prose .anchor:hover {
+	color: var(--accent);
+}
+@media (hover: none) {
+	.prose .anchor {
+		opacity: 0.4;
+	}
+}
+textarea {
+	width: 100%;
+	font-size: 16px;
+}
+input {
+	font-size: 16px;
+}
+/* 表格：寬度不夠時整張表格可以左右捲動，不會撐破版面 */
+table {
+	display: block;
+	max-width: 100%;
+	overflow-x: auto;
+	border-collapse: collapse;
+	margin: 0 0 1.5em;
+	font-size: 0.9em;
+}
+th,
+td {
+	padding: 0.5em 0.9em;
+	border: 1px solid rgb(var(--gray-light));
+	text-align: left;
+}
+th {
+	background: rgba(var(--gray-light), 50%);
+	color: rgb(var(--black));
+	white-space: nowrap;
+}
+img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+/* 行內程式碼（程式碼區塊交給 Expressive Code 處理） */
+:not(pre) > code {
+	padding: 0.1em 0.4em;
+	background-color: rgba(var(--gray-light), 70%);
+	border-radius: 4px;
+	font-size: 0.88em;
+	font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+/* 鍵盤按鍵：在 Markdown 裡寫 <kbd>Ctrl</kbd> 會變成鍵帽樣式 */
+kbd {
+	display: inline-block;
+	padding: 0.1em 0.5em;
+	border: 1px solid rgb(var(--gray-light));
+	border-bottom-width: 3px;
+	border-radius: 6px;
+	background: var(--surface);
+	font-family: inherit;
+	font-size: 0.85em;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+.expressive-code {
+	margin: 0 0 1.5em;
+}
+/* 引用：用來寫「注意」「補充」，字級和正文一樣 */
+blockquote {
+	border-left: 4px solid var(--accent);
+	background: rgba(var(--gray-light), 40%);
+	padding: 0.8em 1em;
+	margin: 0 0 1.2em;
+	border-radius: 0 6px 6px 0;
+	color: rgb(var(--gray-dark));
+}
+blockquote > :last-child {
+	margin-bottom: 0;
+}
+hr {
+	border: none;
+	border-top: 1px solid rgb(var(--gray-light));
+}
+@media (max-width: 720px) {
+	body {
+		font-size: 18px;
+	}
+	main {
+		padding: 1em;
+	}
+}
+
+.sr-only {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+	/* IE6, IE7 - a 0 height clip, off to the bottom right of the visible 1px box */
+	clip: rect(1px 1px 1px 1px);
+	/* maybe deprecated but we need to support legacy browsers */
+	clip: rect(1px, 1px, 1px, 1px);
+	/* modern browsers, clip-path works inwards from each corner */
+	clip-path: inset(50%);
+	/* added line to stop words getting smushed together (as they go onto separate lines and some screen readers do not understand line feeds as a space */
+	white-space: nowrap;
+}
+
+/* ---------- 三明治主題共用樣式 ---------- */
+/* 英文標題用圓潤字體（Fredoka），中文維持系統字體 */
+.en {
+	font-family: 'Fredoka', system-ui, sans-serif;
+	font-weight: 600;
+}
+/* 專欄標籤：--c 是專欄代表色 */
+.chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.1em 0.75em;
+	border-radius: 999px;
+	font-family: 'Fredoka', system-ui, sans-serif;
+	font-weight: 600;
+	font-size: 0.8em;
+	line-height: 1.6;
+	text-decoration: none;
+	color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
+	background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+a.chip:hover {
+	background: color-mix(in srgb, var(--c) 30%, transparent);
+	color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
+}
+/* 閱讀時間：⏱ 3 mins bite · 一口吃完 */
+.bite {
+	display: inline-block;
+	font-size: 0.78em;
+	color: var(--brand-text);
+	background: var(--oat);
+	padding: 0.05em 0.7em;
+	border-radius: 999px;
+	white-space: nowrap;
+}
+
+/* 文章圖片＋圖說：Markdown 裡圖片下一行寫 _圖說_，會置中顯示成小字灰色說明 */
+.prose p:has(> img) {
+	text-align: center;
+	font-size: 0.82em;
+	color: rgb(var(--gray));
+	line-height: 1.5;
+}
+.prose p:has(> img) img {
+	display: block;
+	margin: 0 auto 0.5em;
+	box-shadow: var(--card-shadow);
+}
+.prose p:has(> img) em {
+	font-style: normal;
+}

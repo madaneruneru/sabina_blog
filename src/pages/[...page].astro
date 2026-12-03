@@ -1,0 +1,43 @@
+---
+// 首頁：全部文章，新的在前，超過 PAGE_SIZE 篇就分頁（/、/2/、/3/…）
+import type { GetStaticPaths } from 'astro';
+import Pagination from '../components/Pagination.astro';
+import PostList from '../components/PostList.astro';
+import { PAGE_SIZE } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../utils';
+
+export const getStaticPaths = (async ({ paginate }) => {
+	return paginate(await getPosts(), { pageSize: PAGE_SIZE });
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+---
+
+<BaseLayout title={first ? undefined : `第 ${page.currentPage} 頁`} wide>
+	<h1>
+		<span class="en">Fresh from the Oven</span> 剛出爐
+		<small>共 {page.total} 篇</small>
+	</h1>
+	<PostList posts={page.data} />
+	<Pagination page={page} />
+</BaseLayout>
+<style>
+	h1 {
+		display: flex;
+		align-items: baseline;
+		flex-wrap: wrap;
+		gap: 0.5em;
+		font-size: 1.5em;
+		margin-bottom: 1.2em;
+	}
+	h1 .en {
+		color: var(--brand-text);
+	}
+	h1 small {
+		font-size: 0.55em;
+		font-weight: 400;
+		color: rgb(var(--gray));
+	}
+</style>

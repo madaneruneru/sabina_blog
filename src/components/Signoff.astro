@@ -1,0 +1,49 @@
+---
+// 文章結尾的「主廚的話」卡片（文字在 src/consts.ts 的 SIGNOFF）
+import { Image } from 'astro:assets';
+import Avatar from '../assets/brand/avatar.jpg';
+import { SIGNOFF } from '../consts';
+---
+
+<aside class="signoff" data-pagefind-ignore>
+	<Image src={Avatar} width={64} height={64} densities={[1, 2]} alt="" class="avatar" />
+	<div>
+		<p class="who"><span class="en">Chef Sabina</span> 主廚的話</p>
+		{SIGNOFF.lines.map((l) => <p>{l}</p>)}
+	</div>
+</aside>
+<style>
+	.signoff {
+		display: flex;
+		gap: 1.1em;
+		align-items: flex-start;
+		margin: 3em 0 0;
+		padding: 1.3em 1.5em;
+		border-radius: 18px;
+		background: var(--oat);
+		border: 2px dashed rgb(var(--gray-light));
+		font-size: 0.9em;
+		line-height: 1.75;
+	}
+	.avatar {
+		flex-shrink: 0;
+		border-radius: 50%;
+		box-shadow: var(--avatar-glow);
+	}
+	p {
+		margin: 0;
+		color: rgb(var(--gray-dark));
+	}
+	.who {
+		margin-bottom: 0.3em;
+		font-weight: 700;
+		color: var(--brand-text);
+	}
+	@media (max-width: 520px) {
+		.signoff {
+			flex-direction: column;
+			align-items: center;
+			text-align: center;
+		}
+	}
+</style>

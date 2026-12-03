@@ -1,0 +1,90 @@
+---
+// Chef Sabina（關於主廚）：自我介紹、聯絡方式、合作邀約
+import { Image } from 'astro:assets';
+import Avatar from '../assets/brand/avatar.jpg';
+import { SOCIAL_LINKS } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const EMAIL = 'sabina.wang.work@gmail.com';
+---
+
+<BaseLayout title="Chef Sabina 關於主廚">
+	<section class="hero">
+		<Image src={Avatar} width={128} height={128} densities={[1, 2]} alt="Sabina 的大頭貼：戴眼鏡的三明治" class="avatar" />
+		<div>
+			<p class="eyebrow en">👩‍🍳 Chef Sabina</p>
+			<h1>嗨，我是 Sabina</h1>
+			<p class="motto">現在不會 != 以後不會。</p>
+		</div>
+	</section>
+
+	<h2>關於主廚</h2>
+	<p>Hello ~ 我是 Sabina！是一位喜歡撰寫學習筆記的後端工程師！</p>
+
+	<h2>這間店賣什麼</h2>
+	<p>「莎賓娜學習總匯三明治」把學到的東西一層一層疊起來：吐司是打底的技術學習筆記，內餡是好用的工具和好物，醬汁是我的生活與私房心得。</p>
+
+	<h2>聯絡與合作</h2>
+	<p class="email">📮 <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+	<p>對文章有任何指教、想交流技術，或是有工作與合作機會，都歡迎來信！</p>
+	<ul class="links">
+		{SOCIAL_LINKS.map((l) => (
+			<li><a href={l.href} target="_blank" rel="noopener">{l.label}</a></li>
+		))}
+	</ul>
+</BaseLayout>
+<style>
+	.hero {
+		display: flex;
+		align-items: center;
+		gap: 1.5em;
+		margin-bottom: 2em;
+		padding: 1.5em;
+		border-radius: 24px;
+		background: var(--oat);
+	}
+	.avatar {
+		border-radius: 50%;
+		flex-shrink: 0;
+		box-shadow: var(--avatar-glow);
+	}
+	.eyebrow {
+		margin: 0;
+		color: var(--brand-text);
+	}
+	h1 {
+		margin: 0.1em 0;
+		font-size: 1.8em;
+	}
+	.motto {
+		margin: 0;
+		color: rgb(var(--gray));
+	}
+	h2 {
+		margin-top: 1.6em;
+	}
+	.email {
+		font-size: 1.05em;
+	}
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6em;
+		list-style: none;
+		padding: 0;
+	}
+	.links a {
+		display: inline-block;
+		padding: 0.3em 1em;
+		border-radius: 999px;
+		background: var(--surface);
+		box-shadow: var(--card-shadow);
+		text-decoration: none;
+	}
+	@media (max-width: 600px) {
+		.hero {
+			flex-direction: column;
+			text-align: center;
+		}
+	}
+</style>

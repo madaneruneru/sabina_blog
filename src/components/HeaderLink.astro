@@ -1,0 +1,29 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'a'> & { href: string; exact?: boolean };
+
+const { href, exact = false, class: className, ...props } = Astro.props;
+const current = decodeURI(Astro.url.pathname);
+const target = decodeURI(href);
+// 目前頁面在這個連結底下（含分頁）就標示為作用中；exact 只在網址完全相同時標示（例如首頁）
+const isActive = current === target || (!exact && current.startsWith(target));
+---
+
+<a href={href} class:list={[className, { active: isActive }]} aria-current={isActive ? 'page' : undefined} {...props}>
+	<slot />
+</a>
+<style>
+	a {
+		display: inline-block;
+		padding: 0.8em 0.5em;
+		color: rgb(var(--black));
+		text-decoration: none;
+		transition:
+			background-color 0.15s,
+			color 0.15s;
+	}
+	a:hover {
+		color: var(--accent);
+	}
+</style>

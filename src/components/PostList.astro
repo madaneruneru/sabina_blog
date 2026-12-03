@@ -1,0 +1,179 @@
+---
+// 文章卡片網格：縮圖比例統一 4:3，沒有封面的文章自動產生專欄色的標題卡
+import { Image } from 'astro:assets';
+import { CATEGORIES } from '../consts';
+import { biteLabel, type Post, postUrl, readingMinutes } from '../utils';
+import FormattedDate from './FormattedDate.astro';
+import TagList from './TagList.astro';
+
+interface Props {
+	posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+{posts.length === 0 && <p class="empty">這裡還沒有文章，廚房還在準備中 🍳</p>}
+<ul class="grid">
+	{posts.map((post) => {
+		const c = CATEGORIES[post.data.category];
+		return (
+			<li class="card">
+				<a href={postUrl(post)} class="thumb" style={`--paper:${c.paper};--ink:${c.ink}`} tabindex="-1" aria-hidden="true">
+					{post.data.cover ? (
+						<Image src={post.data.cover} width={480} height={360} alt="" />
+					) : (
+						<span class="titlecard">
+							<span class="tc-top">{(post.data.tags[0] ?? c.en).toUpperCase()}</span>
+							<span class="tc-title">{post.data.title}</span>
+							<span class="tc-bottom">
+								<span>#{post.data.tags[0] ?? c.en}</span>
+								<span>SABINA</span>
+							</span>
+						</span>
+					)}
+				</a>
+				<div class="body">
+					<TagList category={post.data.category} tags={post.data.tags.slice(0, 2)} />
+					<a href={postUrl(post)} class="title">
+						{post.data.draft && <span class="draft">草稿</span>}
+						{post.data.title}
+					</a>
+					{post.data.description && <p class="desc">{post.data.description}</p>}
+					<p class="meta">
+						<FormattedDate date={post.data.pubDate} />
+						<span class="bite">⏱ {biteLabel(readingMinutes(post.body))}</span>
+					</p>
+				</div>
+			</li>
+		);
+	})}
+</ul>
+<style>
+	.grid {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+		gap: 1.5em;
+	}
+	.card {
+		display: flex;
+		flex-direction: column;
+		background: var(--surface);
+		border-radius: 18px;
+		overflow: hidden;
+		box-shadow: var(--card-shadow);
+		transition:
+			transform 0.2s,
+			box-shadow 0.2s;
+	}
+	.card:hover {
+		transform: translateY(-4px);
+		box-shadow: var(--card-shadow-hover);
+	}
+	.thumb {
+		display: grid;
+		place-items: center;
+		aspect-ratio: 4 / 3;
+		text-decoration: none;
+		background: var(--paper);
+		color: var(--ink);
+		container-type: inline-size;
+	}
+	/* 沒有封面：自動產生和 Canva 封面同風格的標題卡（專欄色紙底＋細字標題） */
+	.titlecard {
+		display: grid;
+		grid-template-rows: auto 1fr auto;
+		width: 100%;
+		height: 100%;
+		padding: 7cqw 10cqw 6cqw;
+		box-sizing: border-box;
+		text-align: center;
+		/* 英文、數字用和首頁一樣的 Fredoka，中文自動退回系統字型 */
+		font-family: 'Fredoka', system-ui, -apple-system, 'Segoe UI', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+	}
+	.tc-top,
+	.tc-bottom {
+		font-size: 2.6cqw;
+		letter-spacing: 0.35em;
+		border-color: color-mix(in srgb, var(--ink) 45%, transparent);
+	}
+	.tc-top {
+		padding-bottom: 2.6cqw;
+		border-bottom: 1px solid;
+	}
+	.tc-bottom {
+		display: flex;
+		justify-content: space-between;
+		padding-top: 2.6cqw;
+		border-top: 1px solid;
+		letter-spacing: 0.2em;
+	}
+	.tc-title {
+		align-self: center;
+		font-size: 8.5cqw;
+		overflow-wrap: anywhere;
+		font-weight: 800;
+		line-height: 1.35;
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.thumb img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		border-radius: 0;
+	}
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 0.45em;
+		padding: 1em 1.2em 1.2em;
+		flex: 1;
+	}
+	.title {
+		font-size: 1.05em;
+		font-weight: 700;
+		line-height: 1.45;
+		color: rgb(var(--black));
+		text-decoration: none;
+	}
+	.title:hover {
+		color: var(--accent);
+	}
+	.desc {
+		margin: 0;
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.meta {
+		margin: auto 0 0;
+		padding-top: 0.3em;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5em;
+		font-size: 0.8em;
+		color: rgb(var(--gray));
+	}
+	.draft {
+		font-size: 0.7em;
+		background: var(--highlight);
+		color: rgb(var(--black));
+		padding: 0.1em 0.4em;
+		border-radius: 4px;
+		margin-right: 0.4em;
+		vertical-align: middle;
+	}
+	.empty {
+		color: rgb(var(--gray));
+	}
+</style>

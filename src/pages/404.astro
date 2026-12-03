@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils';
+---
+
+<BaseLayout title="找不到頁面">
+	<h1>404</h1>
+	<p>這個頁面不存在，可能已經搬家了。</p>
+	<p><a href={url()}>回到首頁看全部文章</a>　<a href={url('search')}>搜尋</a></p>
+</BaseLayout>
