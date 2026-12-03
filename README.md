@@ -136,5 +136,39 @@ npm run preview
 
 ## 部署
 
-push 到 `main` 後，`.github/workflows/deploy.yml` 會自動建置並部署。
-第一次使用前，請到 repo 的 **Settings → Pages → Build and deployment → Source** 選 **GitHub Actions**。
+網站：https://madaneruneru.github.io/sabina_blog/
+
+push 到 `main` 後，`.github/workflows/deploy.yml` 會自動建置並部署，大約 1～2 分鐘後上線。
+部署進度可以到 GitHub repo 的 **Actions** 分頁查看。
+
+### 發文流程
+
+1. 從 `templates/` 複製範本，建立 `src/content/blog/文章網址/index.md`，圖片放在同一個資料夾
+2. `npm run dev`，在 http://localhost:4321/sabina_blog/ 預覽
+3. 寫好後刪掉 `draft: true`（有這行的文章不會出現在正式網站）
+4. 確認建置沒問題：`npm run build`
+5. 送出：
+
+   ```bash
+   git add -A
+   git commit -m "post: 文章標題"
+   git push
+   ```
+
+### 還沒要公開的草稿
+
+`draft: true` 的文章不會出現在正式網站，但**檔案還是會跟著 push 到 GitHub**（公開 repo 任何人都看得到原始檔）。
+不想讓草稿出現在 GitHub 的話，放在只存在本機的分支：
+
+```bash
+git switch -c draft/文章名稱     # 開一個草稿分支
+git add src/content/blog/文章資料夾
+git commit -m "draft: 文章標題"
+git switch main                  # 切回 main，草稿檔案會暫時從資料夾消失
+```
+
+- 繼續寫草稿：`git switch draft/文章名稱`
+- 準備發佈：切回 main 後 `git merge draft/文章名稱`，刪掉 `draft: true`，再 commit + push
+- **不要** `git push` 草稿分支，它就只會在這台電腦上
+
+目前的草稿分支：`draft/hyperx`（HyperX Cloud III S／IE 100 PRO）
