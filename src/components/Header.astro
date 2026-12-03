@@ -4,7 +4,7 @@ import { categoryUrl, url } from '../utils';
 import HeaderLink from './HeaderLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
-// 選單：四個食材專欄，最後是關於主廚（回首頁點左上角 logo）
+// 選單：三個食材專欄，最後是關於我（回首頁點左上角 logo）
 const items = [
 	...Object.entries(CATEGORIES).map(([key, c]) => ({
 		href: categoryUrl(key),
@@ -14,7 +14,7 @@ const items = [
 		color: c.color as string | undefined,
 		exact: false,
 	})),
-	{ href: url('about'), en: 'Chef Sabina', zh: '關於主廚', title: '關於主廚：自我介紹、聯絡與合作', exact: false, color: undefined },
+	{ href: url('about'), en: 'Chef Sabina', zh: '關於我', title: '關於我：自我介紹、聯絡與合作', exact: false, color: undefined },
 ];
 ---
 
@@ -145,12 +145,45 @@ const items = [
 		stroke-width: 2;
 		stroke-linecap: round;
 	}
+	/* 手機：第 1 行 Logo＋名稱＋搜尋＋開關，第 2 行四個選單只留中文 */
 	@media (max-width: 720px) {
 		nav {
-			justify-content: center;
+			gap: 0.3em 0.2em;
+			padding: 0.5em 0 0.4em;
 		}
 		.links {
-			justify-content: center;
+			display: contents; /* 讓選單、搜尋、開關直接排進 nav 的 flex */
+		}
+		.brand {
+			order: 0;
+			flex: 1 1 calc(100% - 7em); /* 佔滿第 1 行，選單才會換到第 2 行 */
+			min-width: 0;
+		}
+		.brand img {
+			width: 32px;
+			height: 32px;
+		}
+		.brand strong {
+			font-size: 1.02em;
+		}
+		.brand small {
+			display: none;
+		}
+		.links :global(a.search),
+		.links :global(.theme-switch) {
+			order: 1;
+		}
+		.links :global(a.item) {
+			order: 2;
+			flex: 1 1 0;
+			padding: 0.4em 0.2em;
+		}
+		.links :global(a.item .zh) {
+			font-size: 0.88em;
+			white-space: nowrap;
+		}
+		.links :global(a.item .en) {
+			display: none;
 		}
 	}
 </style>

@@ -61,4 +61,19 @@ const c = CATEGORIES[Astro.params.category as CategoryKey];
 		color: rgb(var(--gray));
 		font-size: 0.9em;
 	}
+	/* 手機：專欄介紹縮小 */
+	@media (max-width: 720px) {
+		.cat-head {
+			margin-bottom: 1.2em;
+			padding: 0.8em 1em;
+			border-radius: 14px;
+			border-left-width: 4px;
+		}
+		h1 {
+			font-size: 1.3em;
+		}
+		p {
+			font-size: 0.85em;
+		}
+	}
 </style>
