@@ -22,7 +22,6 @@ const c = CATEGORIES[Astro.params.category as CategoryKey];
 
 <BaseLayout title={`${c.label}｜${c.en} ${c.zh}`} description={c.desc} wide>
 	<header class="cat-head" style={`--c:${c.color}`}>
-		<span class="icon" aria-hidden="true">{c.icon}</span>
 		<div>
 			<h1>{c.label} <span class="en">{c.en}</span></h1>
 			<p>{c.desc}<span class="count">共 {page.total} 篇</span></p>
@@ -41,9 +40,6 @@ const c = CATEGORIES[Astro.params.category as CategoryKey];
 		border-radius: 20px;
 		background: color-mix(in srgb, var(--c) 14%, var(--surface));
 		border-left: 6px solid var(--c);
-	}
-	.icon {
-		font-size: 2.6em;
 	}
 	h1 {
 		margin: 0;

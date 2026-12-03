@@ -17,7 +17,6 @@ export const CATEGORIES = {
 		en: 'The Bread',
 		zh: '吐司基底',
 		label: '技術筆記',
-		icon: '🍞',
 		color: '#C68B59',
 		// 自動標題卡和封面轉色用（scripts/recolor-covers.mjs 也要同步）
 		paper: '#F4E8D6',
@@ -28,7 +27,6 @@ export const CATEGORIES = {
 		en: 'Juicy Fillings',
 		zh: '豐富內餡',
 		label: '開箱與工具',
-		icon: '🥬',
 		color: '#7A9D54',
 		// 自動標題卡和封面轉色用（scripts/recolor-covers.mjs 也要同步）
 		paper: '#E7EEDC',
@@ -39,7 +37,6 @@ export const CATEGORIES = {
 		en: 'Secret Sauce',
 		zh: '獨門醬汁',
 		label: '生活隨筆',
-		icon: '🍅',
 		color: '#D9534F',
 		// 自動標題卡和封面轉色用（scripts/recolor-covers.mjs 也要同步）
 		paper: '#F7E2DE',

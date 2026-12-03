@@ -8,7 +8,7 @@ import { url } from '../utils';
 
 const bundle = url('pagefind/');
 const dev = import.meta.env.DEV;
-const cats = Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label, icon: c.icon, color: c.color, en: c.en }));
+const cats = Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label, color: c.color, en: c.en }));
 ---
 
 <BaseLayout title="搜尋">
@@ -29,7 +29,7 @@ const cats = Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label
 		<button type="button" class="chip-btn active" data-cat="">全部 <span class="n"></span></button>
 		{cats.map((c) => (
 			<button type="button" class="chip-btn" data-cat={c.key} style={`--c:${c.color}`}>
-				{c.icon} {c.label} <span class="n"></span>
+				{c.label} <span class="n"></span>
 			</button>
 		))}
 	</div>
@@ -54,7 +54,7 @@ const cats = Object.entries(CATEGORIES).map(([key, c]) => ({ key, label: c.label
 			const subs = (d.sub_results || []).filter((s) => s.url !== d.url && s.title !== d.meta.title).slice(0, 2);
 			return `<li class="result">
 				<p class="meta">
-					${c ? `<span class="chip" style="--c:${c.color}">${c.icon} ${esc(c.label)}</span>` : ''}
+					${c ? `<span class="chip" style="--c:${c.color}">${esc(c.label)}</span>` : ''}
 					${d.meta.date ? `<time>${d.meta.date.replaceAll('-', '/')}</time>` : ''}
 				</p>
 				<a class="title" href="${d.url}">${esc(d.meta.title || '')}</a>
