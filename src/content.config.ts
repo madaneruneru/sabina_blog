@@ -21,6 +21,14 @@ const blog = defineCollection({
 			seriesOrder: z.number().optional(),
 			// false：這篇不顯示結尾的「主廚的話」（預設依專欄決定，見 src/consts.ts 的 SIGNOFF）
 			signoff: z.boolean().optional(),
+			// 首頁自動標題卡的文字（沒有 cover 時才用得到），不寫就用標題和第一個標籤
+			card: z
+				.object({
+					title: z.string().optional(), // 中間的大字
+					label: z.string().optional(), // 上方小字
+					tag: z.string().optional(), // 左下角 #標籤
+				})
+				.optional(),
 			// 從其他平台搬過來的文章，填原文網址
 			originalUrl: z.string().url().optional(),
 			// true 的文章只在本機 npm run dev 看得到，不會發布

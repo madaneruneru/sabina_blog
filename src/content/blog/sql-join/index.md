@@ -2,8 +2,11 @@
 title: "合併查詢 JOIN"
 description: "關聯式資料庫中，正規化後的資料表，被拆分為多個關聯資料表。 透過關聯欄位合併多張資料表進行查詢，稱為「合併查詢」。"
 pubDate: 2023-07-25
-cover: ./cover-bread.png
 category: bread
+card:
+  label: SQL
+  title: 合併查詢 JOIN
+  tag: Database
 tags: [Database, SQL]
 originalUrl: https://medium.com/madaneruneru/database-sql-%E5%90%88%E4%BD%B5%E6%9F%A5%E8%A9%A2-join-8df4e30278d7
 ---

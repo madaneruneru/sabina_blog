@@ -2,8 +2,13 @@
 title: "ORM？Query Builder？"
 description: "將 SQL 語句對應程式語言的函式，讓開發者透過組合函式可以操作資料庫"
 pubDate: 2023-07-12
-cover: ./cover-bread.png
 category: bread
+card:
+  label: "RAW SQL?"
+  title: |-
+    ORM ?
+    QUERY BUILDER ?
+  tag: Database
 tags: [Database, ORM, Yii2]
 originalUrl: https://medium.com/madaneruneru/database-orm-query-builder-8d46feff4cb3
 ---

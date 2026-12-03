@@ -2,8 +2,13 @@
 title: "Binary Tree Traversal 二元樹走訪"
 description: "Q: 以一個簡單的二元樹(Binary Tree)來當示意圖，若要遍歷所有節點，有幾種順序呢 ?"
 pubDate: 2023-06-27
-cover: ./cover-bread.png
 category: bread
+card:
+  label: Data Structure
+  title: |-
+    Binary Tree Traversal
+    二元樹走訪
+  tag: Tree
 tags: [資料結構, Tree, LeetCode]
 originalUrl: https://medium.com/madaneruneru/data-structure-tree-binary-tree-traversal-7769c9df59d0
 ---

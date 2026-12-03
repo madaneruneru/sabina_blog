@@ -2,8 +2,11 @@
 title: '正規化 Normalization & 反正規化 Denormalization'
 description: 正規化就是拆分資料表的過程；反正規化就是結合資料表的過程。用研討會報名資料表一步步走過第一、第二、第三正規化。
 pubDate: 2023-07-04
-cover: ./cover-bread.png
 category: bread
+card:
+  title: 正規化/反正規化
+  label: Normalization/Denormalization
+  tag: Database
 tags: [Database, 資料庫, 正規化]
 originalUrl: https://medium.com/madaneruneru/database-%E6%AD%A3%E8%A6%8F%E5%8C%96-nomalization-%E5%8F%8D%E6%AD%A3%E8%A6%8F%E5%8C%96-denormalization-19177bd87c65
 ---

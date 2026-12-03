@@ -2,8 +2,11 @@
 title: "Binary Search Tree 二元搜尋樹"
 description: "那我們先來回憶 Binary Search 是什麼吧 ?"
 pubDate: 2023-06-27
-cover: ./cover-bread.png
 category: bread
+card:
+  label: Data Structure
+  title: Binary Search Tree 二元搜尋樹
+  tag: Tree
 tags: [資料結構, Tree]
 originalUrl: https://medium.com/madaneruneru/data-structure-tree-binary-search-tree-%E4%BA%8C%E5%85%83%E6%90%9C%E5%B0%8B%E6%A8%B9-747c5290d327
 ---

@@ -71,7 +71,8 @@ npm run preview  # 預覽建置結果
 | `category` | ✔ | 專欄，擇一：`bread`（技術筆記 The Bread）、`fillings`（開箱與工具 Juicy Fillings）、`sauce`（生活隨筆 Secret Sauce）。不知道放哪請看上面「文章要放哪個專欄？」 |
 | `description` | | 列表和分享預覽的摘要 |
 | `tags` | | 標籤陣列，例如 `[開箱, 3C]` |
-| `cover` | | 封面圖相對路徑 |
+| `cover` | | 封面圖相對路徑。沒填的話首頁卡片會自動產生標題卡 |
+| `card` | | 自訂自動標題卡的文字：`title`（中間大字）、`label`（上方小字）、`tag`（左下角 #標籤），都可以只填想改的。`title` 想換行就用 `title: |-` 多行寫法，每行會自動縮小到放得下 |
 | `updatedDate` | | 更新日期 |
 | `series`、`seriesOrder` | | 系列文名稱與順序，會出現系列目錄和上一篇／下一篇 |
 | `originalUrl` | | 從 Medium／iThome 搬來的文章填原文網址 |

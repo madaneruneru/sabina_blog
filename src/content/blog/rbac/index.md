@@ -2,8 +2,11 @@
 title: "RBAC 以角色為基礎的存取控制"
 description: "一種權限的設計模型， 透過「角色」來管理權限 將「權限」分配給「角色」，再將「角色」指派給「使用者」。"
 pubDate: 2023-07-10
-cover: ./cover-bread.png
 category: bread
+card:
+  label: 角色權限設計
+  title: RBAC
+  tag: Authorization
 tags: [權限控管, RBAC]
 originalUrl: https://medium.com/madaneruneru/authorization-rbac-539888f408ff
 ---

@@ -2,8 +2,11 @@
 title: "ORM 的 N+1 Problem"
 description: "當你要查詢 N 筆資料，而這 N 筆資料都需要取得關聯資料， 總共就會查詢原資料表 1 次 + 關聯資料表 N 次， 若 N 為很大的數值，就會造成查詢效能很差， 這就是 N …"
 pubDate: 2023-07-13
-cover: ./cover-bread.png
 category: bread
+card:
+  label: ORM
+  title: N+1 PROBLEM
+  tag: Database
 tags: [Database, ORM]
 originalUrl: https://medium.com/madaneruneru/database-orm-n-1-problem-9085983a59ff
 ---

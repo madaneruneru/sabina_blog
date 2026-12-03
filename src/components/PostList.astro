@@ -11,6 +11,16 @@ interface Props {
 }
 
 const { posts } = Astro.props;
+
+// card.title 有手動換行時，依最長的一行縮小字級，讓每一行都不斷行（英文字約 0.58 個全形字寬）
+const MAX = 8.5; // cqw，和 .tc-title 預設一致
+function fitSize(title?: string) {
+	if (!title?.includes(String.fromCharCode(10))) return undefined; // 只處理有手動換行的標題
+	const lineWidth = (line: string) => [...line].reduce((w, ch) => w + ((ch.codePointAt(0) ?? 0) < 0x250 ? 0.58 : 1), 0);
+	const width = Math.max(...title.split('\n').map(lineWidth));
+	const size = Math.min(MAX, 76 / width);
+	return size < MAX ? `font-size:${size.toFixed(2)}cqw;white-space:pre` : undefined;
+}
 ---
 
 {posts.length === 0 && <p class="empty">這裡還沒有文章，廚房還在準備中 🍳</p>}
@@ -24,10 +34,10 @@ const { posts } = Astro.props;
 						<Image src={post.data.cover} width={480} height={360} alt="" />
 					) : (
 						<span class="titlecard">
-							<span class="tc-top">{(post.data.tags[0] ?? c.en).toUpperCase()}</span>
-							<span class="tc-title">{post.data.title}</span>
+							<span class="tc-top">{(post.data.card?.label ?? post.data.tags[0] ?? c.en).toUpperCase()}</span>
+							<span class="tc-title" style={fitSize(post.data.card?.title)}>{post.data.card?.title ?? post.data.title}</span>
 							<span class="tc-bottom">
-								<span>#{post.data.tags[0] ?? c.en}</span>
+								<span>#{(post.data.card?.tag ?? post.data.tags[0] ?? c.en).toUpperCase()}</span>
 								<span>SABINA</span>
 							</span>
 						</span>
@@ -115,6 +125,7 @@ const { posts } = Astro.props;
 		align-self: center;
 		font-size: 8.5cqw;
 		overflow-wrap: anywhere;
+		white-space: pre-line; /* card.title 用 YAML 多行寫法（title: |-）就能換行 */
 		font-weight: 800;
 		line-height: 1.35;
 		display: -webkit-box;
