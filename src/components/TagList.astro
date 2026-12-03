@@ -14,7 +14,7 @@ const c = category ? CATEGORIES[category] : undefined;
 <div class="taglist">
 	{category && c && (
 		<a class="chip" href={categoryUrl(category)} style={`--c:${c.color}`}>
-			{c.icon} {c.en}
+			{c.icon} {c.label}
 		</a>
 	)}
 	{tags.map((t) => <a class="tag" href={tagUrl(t)}>{t}</a>)}
